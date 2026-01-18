@@ -27,6 +27,9 @@ func HandleDeduplication(
 			outputFilePath = filePath + ".deduped"
 		}
 
+		filePath = utils.NormalizePath(filePath)
+		outputFilePath = utils.NormalizePath(outputFilePath)
+
 		err := deduplicator.DeduplicateFile(filePath, outputFilePath, config)
 		if err != nil {
 			return fmt.Errorf("error deduplicating file %s: %v", filePath, err)
