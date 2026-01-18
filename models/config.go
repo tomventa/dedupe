@@ -23,4 +23,6 @@ type Config struct {
 	Recursive bool
 	// NoLogo disables printing the logo
 	NoLogo bool
+	// Delete original file after successful deduplication
+	DeleteOriginal bool
 }

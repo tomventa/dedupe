@@ -18,9 +18,10 @@ func main() {
 	flag.BoolVar(&config.Verbose, "verbose", false, "Enable verbose logging")
 	flag.BoolVar(&config.Recursive, "recursive", false, "Recursively process directories")
 	flag.BoolVar(&config.NoLogo, "nologo", false, "Disable printing the logo")
+	flag.BoolVar(&config.DeleteOriginal, "delete", false, "Delete original file after successful deduplication")
 	flag.BoolVar(&config.SortOutputContent, "sort", true, "Sort output file content alphabetically")
 	flag.IntVar(&config.Workers, "workers", runtime.NumCPU(), "Number of concurrent workers for processing")
-	flag.Uint64Var(&config.MaxMemoryUsage, "max-memory", 2048, "Maximum total memory usage in Megabytes")
+	flag.Uint64Var(&config.MaxMemoryUsage, "max-memory", 8192, "Maximum total memory usage in Megabytes")
 	flag.Parse()
 
 	// Use first non-flag argument as input if -input flag not provided

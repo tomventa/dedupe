@@ -126,6 +126,14 @@ func DeduplicateFile(filePath string, outputFilePath string, config models.Confi
 		return err
 	}
 
+	if config.DeleteOriginal {
+		err = os.Remove(filePath)
+		if err != nil {
+			return err
+		}
+		utils.PrintInfo("[%s] Original file deleted after successful deduplication.", filePath)
+	}
+
 	utils.PrintInfo(
 		"[%s] Writing completed in %v; total time: %s; removed %s lines",
 		filePath,
