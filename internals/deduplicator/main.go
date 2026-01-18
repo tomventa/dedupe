@@ -2,9 +2,11 @@ package deduplicator
 
 import (
 	"bufio"
+	"io"
 	"os"
 	"runtime"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/tomventa/dedupe/internals/utils"
@@ -38,24 +40,33 @@ func DeduplicateFile(filePath string, outputFilePath string, config models.Confi
 	}
 	defer file.Close()
 
-	var lines []string
-	scanner := bufio.NewScanner(file)
-	buf := make([]byte, bufferSize)
-	scanner.Buffer(buf, bufferSize)
+	reader := bufio.NewReader(file)
 
+	var lines []string
 	lineCount := 0
 	timeNow := time.Now()
-	for scanner.Scan() {
-		lines = append(lines, scanner.Text())
+
+	for {
+		line, err := reader.ReadString('\n')
+		if err == io.EOF {
+			if len(line) > 0 {
+				lines = append(lines, strings.TrimRight(line, "\n"))
+			}
+			break
+		}
+		if err != nil {
+			return err
+		}
+
+		lines = append(lines, strings.TrimRight(line, "\n"))
 		lineCount++
 
 		if lineCount%printProgressEvery == 0 {
-			utils.PrintInfo("[%s] Processed %s lines...", filePath, utils.GetFormattedNumber(lineCount))
+			utils.PrintInfo("[%s] Processed %s lines...",
+				filePath,
+				utils.GetFormattedNumber(lineCount),
+			)
 		}
-	}
-
-	if err := scanner.Err(); err != nil {
-		return err
 	}
 
 	utils.PrintDebug(
