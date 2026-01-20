@@ -25,4 +25,6 @@ type Config struct {
 	NoLogo bool
 	// Delete original file after successful deduplication
 	DeleteOriginal bool
+	// Cross-file deduplication mode
+	CrossFileDeduplication bool
 }

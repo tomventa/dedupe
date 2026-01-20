@@ -22,6 +22,7 @@ func main() {
 	flag.BoolVar(&config.SortOutputContent, "sort", true, "Sort output file content alphabetically")
 	flag.IntVar(&config.Workers, "workers", runtime.NumCPU(), "Number of concurrent workers for processing")
 	flag.Uint64Var(&config.MaxMemoryUsage, "max-memory", 8192, "Maximum total memory usage in Megabytes")
+	flag.BoolVar(&config.CrossFileDeduplication, "crossfile", false, "Enable cross-file deduplication mode (requires already deduplicated and sorted individual files)")
 	flag.Parse()
 
 	// Use first non-flag argument as input if -input flag not provided
