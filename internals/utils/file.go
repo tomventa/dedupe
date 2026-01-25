@@ -57,6 +57,10 @@ func GetDirectoryEntries(path string, recursive bool) (
 				totalSize += subSize
 			}
 		} else {
+			// .knodel -> github.com/tomventa/knodelgrep temporary files, skip them
+			if len(entry.Name()) >= 7 && entry.Name()[len(entry.Name())-7:] == ".knodel" {
+				continue
+			}
 			files = append(files, fullPath)
 			size, sizeErr := GetFileSize(fullPath)
 			if sizeErr != nil {
