@@ -19,10 +19,9 @@ import (
 
 const (
 	targetOutputFileSize = 200 * 1024 * 1024 // 200MB target per output file
-	crossFileBufferSize  = 8 * 1024 * 1024   // 8MB buffer per file reader
-	writeBufferSize      = 8 * 1024 * 1024   // 8MB write buffer
-	saveStateEveryLines  = 5_000_000         // Save state every 5M lines
-	printStatsEveryLines = 1_000_000         // Print stats every 1M lines
+	writeBufferSize      = 200 * 1024 * 1024 // 200MB write buffer
+	saveStateEveryLines  = 500_000_000       // Save state (checkpoint) every 500M lines
+	printStatsEveryLines = 2_000_000         // Print stats every 2M lines
 	stateFileName        = "job_resumer.json"
 )
 
@@ -200,13 +199,6 @@ type progressStats struct {
 	mu                 sync.Mutex
 }
 
-func (ps *progressStats) update(linesRead, uniqueWritten, duplicates int64, bytesRead int64) {
-	ps.totalLinesRead.Add(linesRead)
-	ps.uniqueLinesWritten.Add(uniqueWritten)
-	ps.duplicatesRemoved.Add(duplicates)
-	ps.bytesProcessed.Add(bytesRead)
-}
-
 func (ps *progressStats) shouldPrint() bool {
 	ps.mu.Lock()
 	defer ps.mu.Unlock()
@@ -313,7 +305,7 @@ func saveJobState(state *JobState, outputDir string) error {
 }
 
 // initializeReaders opens all input files and creates buffered readers
-func initializeReaders(inputFiles []string, skipUntil string) ([]*fileReader, error) {
+func initializeReaders(inputFiles []string, skipUntil string, crossFileBufferSize int) ([]*fileReader, error) {
 	readers := make([]*fileReader, 0, len(inputFiles))
 
 	for i, filePath := range inputFiles {
@@ -326,7 +318,7 @@ func initializeReaders(inputFiles []string, skipUntil string) ([]*fileReader, er
 			return nil, fmt.Errorf("failed to open %s: %w", filePath, err)
 		}
 
-		reader := bufio.NewReaderSize(file, crossFileBufferSize)
+		reader := bufio.NewReaderSize(file, int(crossFileBufferSize))
 		fr := &fileReader{
 			file:     file,
 			reader:   reader,
@@ -493,8 +485,12 @@ func DeduplicateFiles(inputFiles []string, outputDir string, config models.Confi
 		utils.ByteToHumanReadable(state.TotalInputSize),
 	)
 
+	// Determine maximum memory for each file reader
+	crossFileBufferSize := config.MaxMemoryUsage / uint64(len(inputFiles))
+	utils.PrintInfo("[CrossFile] Allocating %s buffer per file reader", utils.ByteToHumanReadable(int64(crossFileBufferSize)))
+
 	// Initialize readers
-	readers, err := initializeReaders(inputFiles, skipUntil)
+	readers, err := initializeReaders(inputFiles, skipUntil, int(crossFileBufferSize))
 	if err != nil {
 		return err
 	}
