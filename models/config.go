@@ -27,4 +27,6 @@ type Config struct {
 	DeleteOriginal bool
 	// Cross-file deduplication mode
 	CrossFileDeduplication bool
+	// Strip whitespace from lines before processing
+	StripWhitespace bool
 }

@@ -14,8 +14,7 @@ import (
 )
 
 const (
-	bufferSize         = 1024 * 1024 * 8 // 8 MB
-	printProgressEvery = 2_500_000       // lines
+	printProgressEvery = 2_500_000 // lines
 	/* Standard sorting uses Go's built-in sort.
 	   Disabled in favor of parallel merge sort for large files.
 	   Parallel sort has overhead that is not worth it for smaller datasets,
@@ -50,6 +49,9 @@ func DeduplicateFile(filePath string, outputFilePath string, config models.Confi
 		line, err := reader.ReadString('\n')
 		if err == io.EOF {
 			if len(line) > 0 {
+				if config.StripWhitespace {
+					line = strings.TrimSpace(line)
+				}
 				lines = append(lines, strings.TrimRight(line, "\n"))
 			}
 			break
@@ -58,6 +60,9 @@ func DeduplicateFile(filePath string, outputFilePath string, config models.Confi
 			return err
 		}
 
+		if config.StripWhitespace {
+			line = strings.TrimSpace(line)
+		}
 		lines = append(lines, strings.TrimRight(line, "\n"))
 		lineCount++
 
