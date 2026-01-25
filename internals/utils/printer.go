@@ -11,38 +11,58 @@ const (
 	ErrorColor     = "\033[31m"
 	InfoColor      = "\033[34m"
 	ResetColor     = "\033[0m"
-	WarningSymbol  = "⚠️"
-	SuccessSymbol  = "✔️"
-	ErrorSymbol    = "✖️"
-	QuestionSymbol = "❔"
-	InfoSymbol     = "💬"
+	WarningSymbol  = "[!]"
+	SuccessSymbol  = "[v]"
+	ErrorSymbol    = "[x]"
+	QuestionSymbol = "[?]"
+	InfoSymbol     = ""
 )
 
 // ----------------------------------------------------------------------------
 // Print functions with colors and symbols
 // ----------------------------------------------------------------------------
-func PrintWarning(format string, args ...interface{}) {
+func PrintWarning(format string, args ...any) {
 	message := fmt.Sprintf(format, args...)
+	if WarningSymbol == "" {
+		fmt.Printf("%s\n", message)
+		return
+	}
 	fmt.Printf("%s%s%s %s\n", WarningColor, WarningSymbol, ResetColor, message)
 }
 
-func PrintSuccess(format string, args ...interface{}) {
+func PrintSuccess(format string, args ...any) {
 	message := fmt.Sprintf(format, args...)
+	if SuccessSymbol == "" {
+		fmt.Printf("%s\n", message)
+		return
+	}
 	fmt.Printf("%s%s%s %s\n", SuccessColor, SuccessSymbol, ResetColor, message)
 }
 
-func PrintError(format string, args ...interface{}) {
+func PrintError(format string, args ...any) {
 	message := fmt.Sprintf(format, args...)
+	if ErrorSymbol == "" {
+		fmt.Printf("%s\n", message)
+		return
+	}
 	fmt.Printf("%s%s%s %s\n", ErrorColor, ErrorSymbol, ResetColor, message)
 }
 
-func PrintInfo(format string, args ...interface{}) {
+func PrintInfo(format string, args ...any) {
 	message := fmt.Sprintf(format, args...)
+	if InfoSymbol == "" {
+		fmt.Printf("%s\n", message)
+		return
+	}
 	fmt.Printf("%s%s%s %s\n", InfoColor, InfoSymbol, ResetColor, message)
 }
 
-func PrintDebug(format string, args ...interface{}) {
+func PrintDebug(format string, args ...any) {
 	message := fmt.Sprintf(format, args...)
+	if InfoSymbol == "" {
+		fmt.Printf("%s\n", message)
+		return
+	}
 	fmt.Printf("%s%s%s %s\n", InfoColor, InfoSymbol, ResetColor, message)
 }
 
