@@ -155,12 +155,16 @@ func repeatString(s string, count int) string {
 // ----------------------------------------------------------------------------
 
 func PrintStartStats(numFiles int, numDirs int, totalSize int64) {
+	avgFileSize := int64(0)
+	if numFiles > 0 {
+		avgFileSize = totalSize / int64(numFiles)
+	}
 	PrintTable(
 		[]string{"Stat", "Value"},
 		[][]string{
 			{"Number of files", fmt.Sprintf("%d", numFiles)},
 			{"Number of directories", fmt.Sprintf("%d", numDirs)},
-			{"Avg file size", ByteToHumanReadablePrecise(totalSize/int64(numFiles), 2)},
+			{"Avg file size", ByteToHumanReadablePrecise(avgFileSize, 2)},
 			{"Total size", ByteToHumanReadablePrecise(totalSize, 2)},
 		},
 		"",
