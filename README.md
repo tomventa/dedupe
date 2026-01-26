@@ -59,6 +59,3 @@ Usage of dedupe:
 ## Next Steps
 
 I don't plan to add many more features to this tool as it already serves my needs.
-The only feature I want to add is the ability to detect duplicated lines across multiple files in a directory,
-but this will take some time to implement properly since in my usecase I can't load all files in memory at once.
-Also, I want to handle file larger than available memory more gracefully, but this is a low priority for the moment.
