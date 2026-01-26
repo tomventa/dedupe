@@ -22,10 +22,16 @@ So I decided to create my own tool that would be fast and with the features I wa
 
 ```
 Usage of dedupe:
+  -crossfile
+    	Enable cross-file deduplication mode (requires already deduplicated and sorted individual files)
+  -delete
+    	Delete original file after successful deduplication
   -input string
     	Input file or directory to process
+  -long-threshold int
+    	Long Line Threshold (lines longer than this will be skipped if SkipLongLines is enabled) (default 2000)
   -max-memory uint
-    	Maximum total memory usage in Megabytes (default 2048)
+    	Maximum total memory usage in Megabytes (default 8192)
   -nologo
     	Disable printing the logo
   -output string
@@ -34,12 +40,20 @@ Usage of dedupe:
     	Overwrite original files with deduplicated versions
   -recursive
     	Recursively process directories
+  -short-threshold int
+    	Short Line Threshold (lines shorter than or equal to this will be skipped if SkipShortLines is enabled) (default 6)
+  -skip-long
+    	Skip very long lines exceeding Long Line Threshold
+  -skip-short
+    	Skip very short lines below (or equal to) Short Line Threshold
   -sort
     	Sort output file content alphabetically (default true)
+  -strip
+    	Strip whitespace from lines before processing
   -verbose
     	Enable verbose logging
   -workers int
-    	Number of concurrent workers for processing (default <number of CPU cores>)
+    	Number of concurrent workers for processing (default 6)
 ```
 
 ## Next Steps
