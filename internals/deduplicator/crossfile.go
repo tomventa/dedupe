@@ -34,6 +34,7 @@ type JobState struct {
 	LastWrittenLine    string   `json:"last_written_line"`
 	TotalLinesRead     int64    `json:"total_lines_read"`
 	UniqueLinesWritten int64    `json:"unique_lines_written"`
+	SkippedLines       int64    `json:"skipped_lines"`
 	DuplicatesRemoved  int64    `json:"duplicates_removed"`
 	TotalInputSize     int64    `json:"total_input_size"`
 	BytesProcessed     int64    `json:"bytes_processed"`
@@ -192,6 +193,7 @@ type progressStats struct {
 	totalLinesRead     atomic.Int64
 	uniqueLinesWritten atomic.Int64
 	duplicatesRemoved  atomic.Int64
+	skippedLines       atomic.Int64
 	bytesProcessed     atomic.Int64
 	totalInputSize     int64
 	startTime          time.Time
@@ -215,6 +217,7 @@ func (ps *progressStats) print() {
 	uniqueWritten := ps.uniqueLinesWritten.Load()
 	duplicates := ps.duplicatesRemoved.Load()
 	bytesProc := ps.bytesProcessed.Load()
+	skipped := ps.skippedLines.Load()
 
 	elapsed := time.Since(ps.startTime)
 	linesPerSec := float64(linesRead) / elapsed.Seconds()
@@ -237,11 +240,12 @@ func (ps *progressStats) print() {
 	}
 
 	utils.PrintInfo(
-		"[CrossFile] Lines read: %s | Unique: %s | Duplicates: %s (%.2f%%) | Progress: %.1f%% | Speed: %s lines/s | Elapsed: %s | ETA: %s",
+		"[CrossFile] Lines read: %s | Unique: %s | Duplicates: %s (%.2f%%) | Skipped: %s | Progress: %.1f%% | Speed: %s lines/s | Elapsed: %s | ETA: %s",
 		utils.GetFormattedNumber(int(linesRead)),
 		utils.GetFormattedNumber(int(uniqueWritten)),
 		utils.GetFormattedNumber(int(duplicates)),
 		duplicatePercent,
+		utils.GetFormattedNumber(int(skipped)),
 		progressPercent,
 		utils.GetFormattedNumber(int(linesPerSec)),
 		formatDuration(elapsed),
@@ -570,12 +574,23 @@ func DeduplicateFiles(inputFiles []string, outputDir string, config models.Confi
 		if isDuplicate {
 			stats.duplicatesRemoved.Add(1)
 		} else {
-			// Write unique line
-			if err := writer.WriteLine(currentLine); err != nil {
-				return fmt.Errorf("error writing output: %w", err)
+			// Stripping
+			if config.StripWhitespace {
+				currentLine = strings.TrimSpace(currentLine)
 			}
-			stats.uniqueLinesWritten.Add(1)
-			lastWritten = currentLine
+			// Skip line
+			if config.SkipLongLines && len(currentLine) > config.LongLineThreshold {
+				stats.skippedLines.Add(1)
+			} else if config.SkipShortLines && len(currentLine) <= config.ShortLineThreshold {
+				stats.skippedLines.Add(1)
+			} else {
+				// Write unique line
+				if err := writer.WriteLine(currentLine); err != nil {
+					return fmt.Errorf("error writing output: %w", err)
+				}
+				stats.uniqueLinesWritten.Add(1)
+				lastWritten = currentLine
+			}
 		}
 
 		// Advance the reader we popped
@@ -622,6 +637,7 @@ func DeduplicateFiles(inputFiles []string, outputDir string, config models.Confi
 	state.UniqueLinesWritten = stats.uniqueLinesWritten.Load()
 	state.DuplicatesRemoved = stats.duplicatesRemoved.Load()
 	state.BytesProcessed = stats.bytesProcessed.Load()
+	state.SkippedLines = stats.skippedLines.Load()
 	state.Completed = true
 
 	if err := saveJobState(state, outputDir); err != nil {
@@ -643,6 +659,7 @@ func DeduplicateFiles(inputFiles []string, outputDir string, config models.Confi
 			{"Output files", fmt.Sprintf("%d", state.CurrentOutputNum+1)},
 			{"Total lines read", utils.GetFormattedNumber(int(state.TotalLinesRead))},
 			{"Unique lines", utils.GetFormattedNumber(int(state.UniqueLinesWritten))},
+			{"Skipped lines", utils.GetFormattedNumber(int(state.SkippedLines))},
 			{"Duplicates removed", utils.GetFormattedNumber(int(state.DuplicatesRemoved))},
 			{"Duplicate percentage", fmt.Sprintf("%.2f%%", duplicatePercent)},
 			{"Total input size", utils.ByteToHumanReadable(state.TotalInputSize)},

@@ -24,6 +24,10 @@ func main() {
 	flag.Uint64Var(&config.MaxMemoryUsage, "max-memory", 8192, "Maximum total memory usage in Megabytes")
 	flag.BoolVar(&config.CrossFileDeduplication, "crossfile", false, "Enable cross-file deduplication mode (requires already deduplicated and sorted individual files)")
 	flag.BoolVar(&config.StripWhitespace, "strip", false, "Strip whitespace from lines before processing")
+	flag.IntVar(&config.LongLineThreshold, "long-threshold", 2000, "Long Line Threshold (lines longer than this will be skipped if SkipLongLines is enabled)")
+	flag.IntVar(&config.ShortLineThreshold, "short-threshold", 6, "Short Line Threshold (lines shorter than or equal to this will be skipped if SkipShortLines is enabled)")
+	flag.BoolVar(&config.SkipLongLines, "skip-long", false, "Skip very long lines exceeding Long Line Threshold")
+	flag.BoolVar(&config.SkipShortLines, "skip-short", false, "Skip very short lines below (or equal to) Short Line Threshold")
 	flag.Parse()
 
 	// Use first non-flag argument as input if -input flag not provided

@@ -13,9 +13,9 @@ type Config struct {
 	Verbose bool
 	// Number of concurrent workers for processing (eg. sorting), default is number of CPU cores
 	Workers int
-	// Size of chunks to process files in bytes (default 32MB)
+	// Size of chunks to process files in bytes
 	ChunkSize uint64
-	// Maximum total memory usage in bytes (default 1GB)
+	// Maximum total memory usage in bytes
 	MaxMemoryUsage uint64
 	// Sort output file content alphabetically
 	SortOutputContent bool
@@ -29,4 +29,12 @@ type Config struct {
 	CrossFileDeduplication bool
 	// Strip whitespace from lines before processing
 	StripWhitespace bool
+	// Skip very long lines exceeding <threshold> characters
+	SkipLongLines bool
+	// Skip very short lines below (or equal to) <threshold> characters
+	SkipShortLines bool
+	// Long Line Threshold (>)
+	LongLineThreshold int
+	// Short Line Threshold (<=)
+	ShortLineThreshold int
 }
